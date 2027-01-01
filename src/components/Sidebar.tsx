@@ -9,6 +9,8 @@ import {
 } from 'lucide-react'
 import NavItem from './NavItem'
 import type { RecruitingCycle } from '../types/cycle'
+import CycleItem from './CycleItem'
+import { NavLink } from 'react-router-dom'
 
 const workspaceItems = [
     {
@@ -38,13 +40,17 @@ type SidebarProps = {
     activeCycleId: string;
     onSelectCycle: (id: string) => void;
     onCreateCycle: (name: string) => void;
+    onRenameCycle: (id: string, name: string) => void
+    onDeleteCycle: (id: string) => void
 }
 
 function Sidebar({
     cycles,
     activeCycleId,
     onSelectCycle,
-    onCreateCycle
+    onCreateCycle,
+    onRenameCycle,
+    onDeleteCycle
 }: SidebarProps) {
 
     function handleNewCycle() {
@@ -83,35 +89,35 @@ function Sidebar({
                     <ul className="nav-list">
                         {cycles.map(cycle => (
                             <li key={cycle.id}>
-                                <button
-                                    type="button"
-                                    className={`nav-item ${activeCycleId === cycle.id ? "active" : ""}`}
-                                    onClick={() => onSelectCycle(cycle.id)}
-                                >
-                                    <Calendar size={16} />
-                                    {cycle.name}
-                                </button>
+                                <CycleItem
+                                    cycle={cycle}
+                                    active={activeCycleId === cycle.id}
+                                    onSelect={() => onSelectCycle(cycle.id)}
+                                    onRename={name => onRenameCycle(cycle.id, name)}
+                                    onDelete={() => onDeleteCycle(cycle.id)}
+                                />
                             </li>
                         ))}
-
-                        <li>
-                            <button
-                                type="button"
-                                className="nav-item new-cycle"
-                                onClick={handleNewCycle}
-                            >
-                                <Plus size={16} />
-                                New cycle
-                            </button>
-                        </li>
                     </ul>
+
+                    <button
+                        type="button"
+                        className="nav-item"
+                        onClick={handleNewCycle}
+                    >
+                        <Plus size={16} />
+                        New cycle
+                    </button>
                 </div>
             </nav>
 
-            <a href="/settings" className="nav-item settings">
+            <NavLink
+                to="/settings"
+                className="nav-item settings"
+            >
                 <Settings size={16} />
                 Settings
-            </a>
+            </NavLink>
         </aside>
     )
 }

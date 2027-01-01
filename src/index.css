@@ -1,11 +1,35 @@
 :root {
+    color-scheme: light;
+
     --color-background: #ffffff;
     --color-sidebar: #f8f8f6;
     --color-surface: #faf9f6;
+    --color-card: #ffffff;
     --color-text: #252724;
     --color-text-muted: #787c78;
     --color-border: #e7e8e3;
     --color-positive: #718875;
+    --color-hover: #eaece7;
+    --color-button: #252724;
+    --color-button-text: #ffffff;
+    --color-overlay: rgba(255, 255, 255, 0.88);
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+
+    --color-background: #151513;
+    --color-sidebar: #1c1c19;
+    --color-surface: #242420;
+    --color-card: #1e1e1b;
+    --color-text: #edeade;
+    --color-text-muted: #92928a;
+    --color-border: #33332e;
+    --color-positive: #a5b69a;
+    --color-hover: #30302b;
+    --color-button: #edeade;
+    --color-button-text: #151513;
+    --color-overlay: rgba(28, 28, 25, 0.88);
 }
 
 * {
@@ -13,10 +37,10 @@
 }
 
 body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background-color: #ffffff;
-  color: #222222;
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: var(--color-background);
+    color: var(--color-text);
 }
 
 button, input, select, textarea {

@@ -6,7 +6,8 @@ from database import get_db
 from models import RecruitingCycle, Application, ApplicationStatusHistory
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import func
-from schemas import AnalyticsResponse
+from schemas import AnalyticsResponse,CycleSummary, CycleArtworkUpdate,CycleUpdate
+from sqlalchemy import delete
 
 app = FastAPI()
 
@@ -30,7 +31,20 @@ def create_cycle(
     data: CycleCreate,
     db: Session = Depends(get_db)
 ):
-    cycle = RecruitingCycle(name =data.name)
+    season_artworks = {
+        "spring": "springtime",
+        "summer": "cliff-walk",
+        "fall": "haystacks",
+        "autumn": "haystacks",
+        "winter": "winter-road"
+    }
+
+    season = data.name.strip().lower().split()[0]
+
+    cycle = RecruitingCycle(
+        name=data.name,
+        artwork_id=season_artworks.get(season, "cliff-walk")
+    )
 
     db.add(cycle)
     db.commit()
@@ -221,3 +235,120 @@ def get_analytics(
             for row in rows
         ]
     }
+
+@app.get("/history", response_model=list[CycleSummary])
+def get_history(db: Session = Depends(get_db)):
+    cycles = db.scalars(
+        select(RecruitingCycle)
+    ).all()
+
+    summaries = []
+
+    for cycle in cycles:
+        analytics = get_analytics(cycle.id, db)
+
+        applications = db.scalars(
+            select(Application).where(
+                Application.cycle_id == cycle.id
+            )
+        ).all()
+
+        status_counts = {
+            "Saved": 0,
+            "Applied": 0,
+            "OA": 0,
+            "Interviewing": 0,
+            "Offer": 0,
+            "Rejected": 0
+        }
+
+        for application in applications:
+            status_counts[application.status] += 1
+
+        summaries.append({
+            "id": cycle.id,
+            "name": cycle.name,
+            "total_applications": analytics["total_applications"],
+            "total_interviews": analytics["total_interviews"],
+            "total_offers": analytics["total_offers"],
+            "status_counts": status_counts,
+            "artwork_id": cycle.artwork_id
+        })
+
+    return summaries
+
+@app.patch("/cycles/{cycle_id}/artwork", response_model=CycleResponse)
+def update_cycle_artwork(
+    cycle_id: str,
+    data: CycleArtworkUpdate,
+    db: Session = Depends(get_db)
+):
+    cycle = db.get(RecruitingCycle, cycle_id)
+
+    if cycle is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Recruiting cycle not found"
+        )
+
+    cycle.artwork_id = data.artwork_id
+
+    db.commit()
+    db.refresh(cycle)
+
+    return cycle
+
+@app.patch("/cycles/{cycle_id}", response_model=CycleResponse)
+def update_cycle(
+    cycle_id: str,
+    data: CycleUpdate,
+    db: Session = Depends(get_db)
+):
+    cycle = db.get(RecruitingCycle, cycle_id)
+
+    if cycle is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Recruiting cycle not found"
+        )
+
+    cycle.name = data.name
+
+    db.commit()
+    db.refresh(cycle)
+
+    return cycle
+
+@app.delete("/cycles/{cycle_id}", status_code=204)
+def delete_cycle(
+    cycle_id: str,
+    db: Session = Depends(get_db)
+):
+    cycle = db.get(RecruitingCycle, cycle_id)
+
+    if cycle is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Recruiting cycle not found"
+        )
+
+    application_ids = select(Application.id).where(
+        Application.cycle_id == cycle_id
+    )
+
+    db.execute(
+        delete(ApplicationStatusHistory).where(
+            ApplicationStatusHistory.application_id.in_(
+                application_ids
+            )
+        )
+    )
+
+    db.execute(
+        delete(Application).where(
+            Application.cycle_id == cycle_id
+        )
+    )
+
+    db.delete(cycle)
+    db.commit()

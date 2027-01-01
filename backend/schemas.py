@@ -11,6 +11,7 @@ class CycleResponse(BaseModel):
 
     id: str
     name: str
+    artwork_id: str
 
 ApplicationStatus = Literal[
     "Saved", "Applied", "OA",
@@ -58,3 +59,23 @@ class AnalyticsResponse(BaseModel):
 
 class ApplicationJourney(BaseModel):
     statuses: list[ApplicationStatus]
+
+class CycleSummary(BaseModel):
+    id: str
+    name: str
+    total_applications: int
+    total_interviews: int
+    total_offers: int
+    status_counts: dict[str, int]
+    artwork_id: str
+
+class CycleArtworkUpdate(BaseModel):
+    artwork_id: Literal[
+        "springtime",
+        "cliff-walk",
+        "haystacks",
+        "winter-road"
+    ]
+
+class CycleUpdate(BaseModel):
+    name: str = Field(min_length=1, max_length=100)

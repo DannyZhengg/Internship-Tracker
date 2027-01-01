@@ -220,7 +220,7 @@ function ApplicationSankey({ journeys }: ApplicationSankeyProps) {
                             y={(node.y0 ?? 0) - 10}
                             fontSize={13}
                             fontWeight={500}
-                            fill="#252724"
+                            fill="var(--color-text)"
                         >
                             {node.name} · {node.value}
                         </text>

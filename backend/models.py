@@ -15,6 +15,10 @@ class RecruitingCycle(Base):
         default=lambda: str(uuid4())
     )
     name: Mapped[str] = mapped_column(String)
+    
+    artwork_id: Mapped[str] = mapped_column(
+    String, default="cliff-walk"
+)
 
 
 class Application(Base):
@@ -57,3 +61,4 @@ class ApplicationStatusHistory(Base):
         DateTime(timezone=True),
         server_default=func.now()
     )
+
