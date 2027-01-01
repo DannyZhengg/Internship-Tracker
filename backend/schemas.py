@@ -41,3 +41,20 @@ class ApplicationUpdate(BaseModel):
     date_applied: date | None = None
     notes: str | None = None
     status: ApplicationStatus | None = None
+
+class StatusTransition(BaseModel):
+    source: ApplicationStatus
+    target: ApplicationStatus
+    value: int
+
+
+class AnalyticsResponse(BaseModel):
+    total_applications: int
+    total_oa: int
+    total_interviews: int
+    total_offers: int
+    transitions: list[StatusTransition]
+    journeys: list[ApplicationJourney]
+
+class ApplicationJourney(BaseModel):
+    statuses: list[ApplicationStatus]

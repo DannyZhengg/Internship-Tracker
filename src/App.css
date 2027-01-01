@@ -786,3 +786,107 @@
     font-size: 14px;
     font-weight: 600;
 }
+
+button.nav-item {
+    width: 100%;
+    border: none;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+}
+
+.company-logo {
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.company-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.empty-activity {
+    color: var(--color-text-muted);
+    font-size: 14px;
+    padding: 12px 0;
+}
+
+.analytics-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.analytics-stat {
+    padding: 24px;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: var(--color-background);
+}
+
+.analytics-stat span {
+    font-size: 14px;
+    color: var(--color-text-muted);
+}
+
+.analytics-stat h2 {
+    font-size: 32px;
+    font-weight: 500;
+    margin: 12px 0;
+    letter-spacing: -1px;
+}
+
+.analytics-stat p {
+    font-size: 13px;
+    color: var(--color-text-muted);
+    margin: 0;
+}
+
+.analytics-panel {
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    padding: 24px;
+    min-height: 420px;
+}
+
+.analytics-panel h2 {
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0 0 8px;
+}
+
+.analytics-panel p {
+    font-size: 14px;
+    color: var(--color-text-muted);
+    margin: 0;
+}
+
+.sankey-chart {
+    width: 100%;
+    margin-top: 24px;
+}
+
+.sankey-empty {
+    min-height: 320px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-text-muted);
+    font-size: 14px;
+}
+
+.sankey-link {
+    transition: stroke-opacity 0.2s ease;
+}
+
+.sankey-link:hover {
+    stroke-opacity: 0.75;
+    cursor: pointer;
+}
+
+.sankey-chart svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}

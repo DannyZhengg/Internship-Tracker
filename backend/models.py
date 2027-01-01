@@ -3,6 +3,8 @@ from sqlalchemy.orm import Mapped, mapped_column
 from datetime import date
 from uuid import uuid4
 from database import Base
+from datetime import datetime
+from sqlalchemy import DateTime, func
 
 
 class RecruitingCycle(Base):
@@ -32,3 +34,26 @@ class Application(Base):
     date_applied: Mapped[date | None] = mapped_column(Date)
     notes: Mapped[str] = mapped_column(Text, default="")
     status: Mapped[str] = mapped_column(String, default="Applied")
+
+class ApplicationStatusHistory(Base):
+    __tablename__ = "application_status_history"
+
+    id: Mapped[str] = mapped_column(
+        String,
+        primary_key=True,
+        default=lambda: str(uuid4())
+    )
+
+    application_id: Mapped[str] = mapped_column(
+        ForeignKey("applications.id", ondelete="CASCADE"),
+        index=True
+    )
+
+    from_status: Mapped[str | None] = mapped_column(String)
+
+    to_status: Mapped[str] = mapped_column(String)
+
+    changed_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now()
+    )

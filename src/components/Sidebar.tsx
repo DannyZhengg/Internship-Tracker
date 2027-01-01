@@ -1,89 +1,118 @@
-import { LayoutDashboard, BriefcaseBusiness, ChartNoAxesColumn, History, Calendar, Plus, Settings} from 'lucide-react'
+import {
+    LayoutDashboard,
+    BriefcaseBusiness,
+    ChartNoAxesColumn,
+    History,
+    Calendar,
+    Plus,
+    Settings
+} from 'lucide-react'
 import NavItem from './NavItem'
+import type { RecruitingCycle } from '../types/cycle'
 
 const workspaceItems = [
-  {
-    label: "Overview",
-    href: "/",
-    icon: LayoutDashboard,
-  },
-  {
-    label: "Applications",
-    href: "/applications",
-    icon: BriefcaseBusiness
-  },
-  {
-    label: "Analytics",
-    href: "/analytics",
-    icon: ChartNoAxesColumn
-  },
-  {
-    label: "History",
-    href: "/history",
-    icon: History
-  }
-]
-
-const cycleItems = [
     {
-        label: "Summer 2027",
-        href: "/summer2027",
-        icon: Calendar,
+        label: "Overview",
+        href: "/",
+        icon: LayoutDashboard
     },
     {
-        label: "Summer 2026",
-        href: "/summer2026",
-        icon: Calendar,
+        label: "Applications",
+        href: "/applications",
+        icon: BriefcaseBusiness
+    },
+    {
+        label: "Analytics",
+        href: "/analytics",
+        icon: ChartNoAxesColumn
+    },
+    {
+        label: "History",
+        href: "/history",
+        icon: History
     }
 ]
 
-function Sidebar() {
+type SidebarProps = {
+    cycles: RecruitingCycle[];
+    activeCycleId: string;
+    onSelectCycle: (id: string) => void;
+    onCreateCycle: (name: string) => void;
+}
+
+function Sidebar({
+    cycles,
+    activeCycleId,
+    onSelectCycle,
+    onCreateCycle
+}: SidebarProps) {
+
+    function handleNewCycle() {
+        const name = window.prompt("Enter recruiting cycle name")
+
+        if (!name?.trim()) return
+
+        onCreateCycle(name.trim())
+    }
+
     return (
-        <aside className = "sidebar">
-        <div className = "branding">Pursuit. </div>
+        <aside className="sidebar">
+            <div className="branding">Pursuit.</div>
 
-        <nav className = "sidebar-nav">
-          <div className = "nav-section">
-            <p className = "section-title"> Workspace </p>
+            <nav className="sidebar-nav">
+                <div className="nav-section">
+                    <p className="section-title">Workspace</p>
 
-            <ul className = "nav-list">
-              {workspaceItems.map((item) => (
-                <NavItem
-                key={item.href}
-                label={item.label}
-                href={item.href}
-                icon={item.icon}
-                />
-                ))}
-            </ul>
-          </div>
+                    <ul className="nav-list">
+                        {workspaceItems.map(item => (
+                            <NavItem
+                                key={item.href}
+                                label={item.label}
+                                href={item.href}
+                                icon={item.icon}
+                            />
+                        ))}
+                    </ul>
+                </div>
 
-          <div className = "nav-section">
-            <p className = "section-title"> Recruiting Cycles </p>
+                <div className="nav-section">
+                    <p className="section-title">
+                        Recruiting Cycles
+                    </p>
 
-            <ul className = "nav-list">
-              {cycleItems.map((item) => (
-                <NavItem
-                key={item.href}
-                label={item.label}
-                href={item.href}
-                icon={item.icon}
-                />
-              ))}
-              <li>
-                <button type="button" className="nav-item new-cycle">
-                    <Plus size={16} /> New cycle
-                </button>
-              </li>
-            </ul>
-          </div>
-        </nav>
+                    <ul className="nav-list">
+                        {cycles.map(cycle => (
+                            <li key={cycle.id}>
+                                <button
+                                    type="button"
+                                    className={`nav-item ${activeCycleId === cycle.id ? "active" : ""}`}
+                                    onClick={() => onSelectCycle(cycle.id)}
+                                >
+                                    <Calendar size={16} />
+                                    {cycle.name}
+                                </button>
+                            </li>
+                        ))}
 
-        <a href="/settings" className="nav-item settings">
-          <Settings size={16} /> Settings
-        </a>
+                        <li>
+                            <button
+                                type="button"
+                                className="nav-item new-cycle"
+                                onClick={handleNewCycle}
+                            >
+                                <Plus size={16} />
+                                New cycle
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
 
-      </aside>
+            <a href="/settings" className="nav-item settings">
+                <Settings size={16} />
+                Settings
+            </a>
+        </aside>
     )
 }
 

@@ -17,6 +17,7 @@ import {
     type DragEndEvent
 } from '@dnd-kit/core'
 import ApplicationList from '../components/ApplicationList'
+import type { RecruitingCycle } from '../types/cycle'
 
 const statuses: ApplicationStatus[] = [
     "Saved",
@@ -27,7 +28,11 @@ const statuses: ApplicationStatus[] = [
     "Rejected",
 ]
 
-function Applications() {
+type ApplicationsProps = {
+    cycle: RecruitingCycle;
+}
+
+function Applications({ cycle }: ApplicationsProps) {
     const [applications, setApplications] = useState<Application[]>([])
     const [isModalOpen, setIsModalOpen] = useState(false)
     const [selectedApplication, setSelectedApplication] = useState<Application | null>(null)
@@ -38,10 +43,10 @@ function Applications() {
     const [view, setView] = useState<"board" | "list">("board")
 
     useEffect(() => {
-        getApplications("summer-2027")
+        getApplications(cycle.id)
             .then(data => setApplications(data))
             .catch(error => console.error(error))
-    }, [])
+    }, [cycle.id])
 
     const filteredApplications = applications.filter(application => {
         const matchesSearch =
@@ -159,7 +164,7 @@ function Applications() {
             <div className="page-content">
                 <div className="page-header">
                     <h1>Applications</h1>
-                    <p>Summer 2027 · {applications.length} applications</p>
+                    <p>{cycle.name} · {applications.length} applications</p>
                 </div>
 
                 <div className="applications-toolbar">
@@ -264,6 +269,7 @@ function Applications() {
 
             {isModalOpen && (
                 <ApplicationModal
+                    cycleId={cycle.id}
                     application={selectedApplication}
                     onClose={closeModal}
                     onSubmit={saveApplication}

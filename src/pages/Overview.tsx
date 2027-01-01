@@ -3,10 +3,45 @@ import morning from '../assets/paintings/morningOnTheSeine.jpg'
 import sunset from '../assets/paintings/sunsetAtTheSeine.jpeg'
 import StatCard from '../components/StatCard'
 import ActivityRow from '../components/ActivityRow'
-import { Calendar, Clock, ArrowRight, Plus } from 'lucide-react'
 import TopBar from '../components/TopBar'
+import { useState, useEffect } from 'react'
+import type { RecruitingCycle } from '../types/cycle'
+import type { Application } from '../types/application'
+import { getApplications } from '../api/applications'
+import { Plus } from 'lucide-react'
 
-function Overview() {
+type OverviewProps = {
+    cycle: RecruitingCycle;
+}
+
+function Overview({ cycle }: OverviewProps) {
+  const [applications, setApplications] = useState<Application[]>([])
+
+  useEffect(() => {
+      getApplications(cycle.id)
+          .then(data => setApplications(data))
+          .catch(error => console.error(error))
+  }, [cycle.id])
+
+  const totalApplications = applications.filter(
+      app => app.status !== "Saved"
+  ).length
+
+  const totalInterviews = applications.filter(
+      app => app.status === "Interviewing"
+  ).length
+
+  const totalOffers = applications.filter(
+      app => app.status === "Offer"
+  ).length
+
+  const recentApplications = applications
+    .filter(app => app.dateApplied !== null && app.status !== "Saved")
+    .sort((a, b) =>
+        (b.dateApplied ?? "").localeCompare(a.dateApplied ?? "")
+    )
+    .slice(0, 3)
+
   return (
     <main className="main-content">
       <TopBar page="Overview" />
@@ -14,29 +49,29 @@ function Overview() {
       <div className="page-content">
         <div className="page-header">
           <h1>Your pursuit.</h1>
-          <p>Summer 2027 · 42 applications</p>
+          <p>{cycle.name} · {totalApplications} applications</p>
         </div>
 
         <div className="stats-grid">
           <StatCard
               image={sunrise}
               label="Applications"
-              value={42}
-              description="↑ 12 this week"
+              value={totalApplications}
+              description="Total submitted"
           />
 
           <StatCard
               image={morning}
               label="Interviews"
-              value={8}
-              description="↑ 3 upcoming"
+              value={totalInterviews}
+              description="Currently interviewing"
           />
 
           <StatCard
               image={sunset}
               label="Offers"
-              value={2}
-              description="↑ 1 new"
+              value={totalOffers}
+              description="Offers received"
           />
       </div>
 
@@ -45,42 +80,34 @@ function Overview() {
             <h2>Upcoming</h2>
 
             <div className="activity-list">
-                <ActivityRow
-                    icon={Calendar}
-                    company="OpenAI"
-                    description="Technical interview"
-                    date="Jan 5"
-                />
-
-                <ActivityRow
-                    icon={Clock}
-                    company="Stripe"
-                    description="OA deadline"
-                    date="Jan 8"
-                />
+                <p className="empty-activity">
+                    No upcoming events.
+                </p>
             </div>
         </section>
 
         <section className="activity-panel">
-            <h2>Recent activity</h2>
+            <h2>Recent applications</h2>
 
             <div className="activity-list">
-                <ActivityRow
-                    icon={ArrowRight}
-                    company="Roblox"
-                    description="Moved to Interviewing"
-                    date="Today"
-                />
+                {recentApplications.map(app => (
+                    <ActivityRow
+                        key={app.id}
+                        icon={Plus}
+                        company={app.company}
+                        description="Application submitted"
+                        date={app.dateApplied ?? ""}
+                    />
+                ))}
 
-                <ActivityRow
-                    icon={Plus}
-                    company="NVIDIA"
-                    description="Application added"
-                    date="Yesterday"
-                />
+                {recentApplications.length === 0 && (
+                    <p className="empty-activity">
+                        No recent applications.
+                    </p>
+                )}
             </div>
         </section>
-      </div>
+    </div>
 
       <footer className="overview-quote">
         <p className="quote-chinese">千里之行，始于足下。</p>

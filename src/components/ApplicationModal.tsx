@@ -8,9 +8,11 @@ type ApplicationModalProps = {
     onClose: () => void;
     onSubmit: (application: Application) => void;
     onDelete: (id: string) => void;
+    cycleId: string;
 }
 
 function ApplicationModal({
+    cycleId,
     application,
     onClose,
     onSubmit,
@@ -30,7 +32,7 @@ function ApplicationModal({
 
         const newApplication: Application = {
             id: application?.id ?? crypto.randomUUID(),
-            cycleId: application?.cycleId ?? "summer-2027",
+            cycleId: application?.cycleId ?? cycleId,
             company: company.trim(),
             role: role.trim(),
             location: location.trim(),
