@@ -3,7 +3,6 @@ import {
     BriefcaseBusiness,
     ChartNoAxesColumn,
     History,
-    Calendar,
     Plus,
     Settings
 } from 'lucide-react'

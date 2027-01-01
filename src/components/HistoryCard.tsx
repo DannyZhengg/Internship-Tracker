@@ -29,10 +29,6 @@ function HistoryCard({
     const total = Object.values(cycle.status_counts)
         .reduce((sum, count) => sum + count, 0)
 
-    const offerRate = cycle.total_applications === 0
-        ? 0
-        : cycle.total_offers / cycle.total_applications * 100
-
     const stats = [
         { label: "Applications", value: cycle.total_applications },
         { label: "Interviews", value: cycle.total_interviews },
