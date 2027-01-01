@@ -2,6 +2,8 @@ from fastapi import FastAPI, Depends, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 from sqlalchemy import select, func, delete
+from auth import get_current_user_id, CLERK_AUTHORIZED_PARTY
+
 
 from schemas import (
     CycleCreate,
@@ -24,7 +26,7 @@ app = FastAPI()
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=[CLERK_AUTHORIZED_PARTY],
     allow_methods=["*"],
     allow_headers=["*"],
 )
