@@ -1,22 +1,25 @@
 import type { LucideIcon} from 'lucide-react'
+import { NavLink } from 'react-router-dom'
 
 type NavItemProps = {
-    label: string
-    href: string
-    icon: LucideIcon
-    active?: boolean
+    label: string;
+    href: string;
+    icon: LucideIcon;
 }
 
-function NavItem({label, href, icon: Icon, active = false}: NavItemProps) {
+function NavItem({label, href, icon: Icon}: NavItemProps) {
     return (
         <li>
-            <a
-                href={href}
-                className={active ? "nav-item active" : "nav-item"}
+            <NavLink
+                to = {href}
+                className={({ isActive }) =>
+                    isActive ? "nav-item active" : "nav-item"
+                }
+                end
             >
                 <Icon size={16} />
                 {label}
-            </a>
+            </NavLink>
         </li>
     )
 }

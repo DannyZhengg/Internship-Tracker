@@ -4,17 +4,12 @@ import sunset from '../assets/paintings/sunsetAtTheSeine.jpeg'
 import StatCard from '../components/StatCard'
 import ActivityRow from '../components/ActivityRow'
 import { Calendar, Clock, ArrowRight, Plus } from 'lucide-react'
+import TopBar from '../components/TopBar'
 
 function Overview() {
   return (
     <main className="main-content">
-      <header className="top-bar">
-        <div className="breadcrumb">
-          <span>Workspace</span>
-          <span>/</span>
-          <span>Overview</span>
-        </div>
-      </header>
+      <TopBar page="Overview" />
 
       <div className="page-content">
         <div className="page-header">

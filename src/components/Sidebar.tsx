@@ -6,7 +6,6 @@ const workspaceItems = [
     label: "Overview",
     href: "/",
     icon: LayoutDashboard,
-    active: true
   },
   {
     label: "Applications",
@@ -54,7 +53,6 @@ function Sidebar() {
                 label={item.label}
                 href={item.href}
                 icon={item.icon}
-                active={item.active}
                 />
                 ))}
             </ul>
