@@ -1,12 +1,15 @@
 import type { Analytics } from '../types/analytics'
+import { authenticatedFetch } from './client'
 
-const API_URL = "http://localhost:8000"
+type GetToken = () => Promise<string | null>
 
 export async function getAnalytics(
-    cycleId: string
+    cycleId: string,
+    getToken: GetToken
 ): Promise<Analytics> {
-    const response = await fetch(
-        `${API_URL}/analytics?cycle_id=${encodeURIComponent(cycleId)}`
+    const response = await authenticatedFetch(
+        `/analytics?cycle_id=${encodeURIComponent(cycleId)}`,
+        getToken
     )
 
     if (!response.ok) {

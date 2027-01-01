@@ -11,6 +11,7 @@ import NavItem from './NavItem'
 import type { RecruitingCycle } from '../types/cycle'
 import CycleItem from './CycleItem'
 import { NavLink } from 'react-router-dom'
+import { UserButton, useUser } from '@clerk/react'
 
 const workspaceItems = [
     {
@@ -52,6 +53,7 @@ function Sidebar({
     onRenameCycle,
     onDeleteCycle
 }: SidebarProps) {
+    const { user } = useUser()
 
     function handleNewCycle() {
         const name = window.prompt("Enter recruiting cycle name")
@@ -118,6 +120,20 @@ function Sidebar({
                 <Settings size={16} />
                 Settings
             </NavLink>
+
+            <div className="sidebar-profile">
+                <UserButton />
+
+                <div className="profile-info">
+                    <span className="profile-name">
+                        {user?.fullName || "My account"}
+                    </span>
+
+                    <span className="profile-email">
+                        {user?.primaryEmailAddress?.emailAddress}
+                    </span>
+                </div>
+            </div>
         </aside>
     )
 }

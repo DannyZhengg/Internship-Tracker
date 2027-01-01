@@ -7,6 +7,7 @@ import type { CycleSummary } from '../types/history'
 import { artworks } from '../data/artworks'
 import { getCycleOrder } from '../utils/cycles'
 import type { RecruitingCycle } from '../types/cycle'
+import { useAuth } from '@clerk/react'
 
 type HistoryProps = {
     cycles: RecruitingCycle[]
@@ -17,8 +18,10 @@ function History({
     cycles: recruitingCycles,
     onExploreCycle
 }: HistoryProps) {
+    const { getToken } = useAuth()
     const [cycles, setCycles] = useState<CycleSummary[]>([])
     const [selectedCycle, setSelectedCycle] = useState<CycleSummary | null>(null)
+
     const sortedCycles = [...cycles].sort(
         (a, b) => getCycleOrder(a.name) - getCycleOrder(b.name)
     )
@@ -26,7 +29,7 @@ function History({
     useEffect(() => {
         let cancelled = false
 
-        getHistory()
+        getHistory(getToken)
             .then(data => {
                 if (!cancelled) {
                     setCycles(data)
@@ -37,12 +40,12 @@ function History({
         return () => {
             cancelled = true
         }
-    }, [recruitingCycles])
+    }, [recruitingCycles, getToken])
 
     async function handleSaveArtwork(artworkId: string) {
         if (!selectedCycle) return
 
-        await updateCycleArtwork(selectedCycle.id, artworkId)
+        await updateCycleArtwork(selectedCycle.id, artworkId, getToken)
 
         setCycles(prev =>
             prev.map(cycle =>

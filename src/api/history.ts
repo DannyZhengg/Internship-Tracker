@@ -1,7 +1,15 @@
 import type { CycleSummary } from '../types/history'
+import { authenticatedFetch } from './client'
 
-export async function getHistory(): Promise<CycleSummary[]> {
-    const response = await fetch("http://localhost:8000/history")
+type GetToken = () => Promise<string | null>
+
+export async function getHistory(
+    getToken: GetToken
+): Promise<CycleSummary[]> {
+    const response = await authenticatedFetch(
+        "/history",
+        getToken
+    )
 
     if (!response.ok) {
         throw new Error("Failed to fetch history")
@@ -12,10 +20,12 @@ export async function getHistory(): Promise<CycleSummary[]> {
 
 export async function updateCycleArtwork(
     cycleId: string,
-    artworkId: string
+    artworkId: string,
+    getToken: GetToken
 ): Promise<void> {
-    const response = await fetch(
-        `http://localhost:8000/cycles/${cycleId}/artwork`,
+    const response = await authenticatedFetch(
+        `/cycles/${cycleId}/artwork`,
+        getToken,
         {
             method: "PATCH",
             headers: {

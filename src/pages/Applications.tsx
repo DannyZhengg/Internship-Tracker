@@ -7,7 +7,13 @@ import {
     Plus
 } from 'lucide-react'
 import KanbanColumn from '../components/KanbanColumn'
-import { getApplications, createApplication, updateApplication, deleteApplication as deleteApplicationApi, updateApplicationStatus } from '../api/applications'
+import {
+    getApplications,
+    createApplication,
+    updateApplication,
+    deleteApplication as deleteApplicationApi,
+    updateApplicationStatus
+} from '../api/applications'
 import type { Application, ApplicationStatus } from '../types/application'
 import { useState, useEffect } from 'react'
 import ApplicationModal from '../components/ApplicationModal'
@@ -18,6 +24,7 @@ import {
 } from '@dnd-kit/core'
 import ApplicationList from '../components/ApplicationList'
 import type { RecruitingCycle } from '../types/cycle'
+import { useAuth } from '@clerk/react'
 
 const statuses: ApplicationStatus[] = [
     "Saved",
@@ -33,6 +40,7 @@ type ApplicationsProps = {
 }
 
 function Applications({ cycle }: ApplicationsProps) {
+    const { getToken } = useAuth()
     const [applications, setApplications] = useState<Application[]>([])
     const [isModalOpen, setIsModalOpen] = useState(false)
     const [selectedApplication, setSelectedApplication] = useState<Application | null>(null)
@@ -43,10 +51,10 @@ function Applications({ cycle }: ApplicationsProps) {
     const [view, setView] = useState<"board" | "list">("board")
 
     useEffect(() => {
-        getApplications(cycle.id)
+        getApplications(cycle.id, getToken)
             .then(data => setApplications(data))
-            .catch(error => console.error(error))
-    }, [cycle.id])
+            .catch(console.error)
+    }, [cycle.id, getToken])
 
     const filteredApplications = applications.filter(application => {
         const matchesSearch =
@@ -79,7 +87,7 @@ function Applications({ cycle }: ApplicationsProps) {
     async function saveApplication(application: Application) {
         try {
             if (selectedApplication) {
-                const updated = await updateApplication(application)
+                const updated = await updateApplication(application, getToken)
 
                 setApplications(prev =>
                     prev.map(app =>
@@ -87,7 +95,7 @@ function Applications({ cycle }: ApplicationsProps) {
                     )
                 )
             } else {
-                const created = await createApplication(application)
+                const created = await createApplication(application, getToken)
 
                 setApplications(prev => [...prev, created])
             }
@@ -101,7 +109,7 @@ function Applications({ cycle }: ApplicationsProps) {
 
     async function deleteApplication(id: string) {
         try {
-            await deleteApplicationApi(id)
+            await deleteApplicationApi(id, getToken)
 
             setApplications(prev =>
                 prev.filter(app => app.id !== id)
@@ -114,7 +122,6 @@ function Applications({ cycle }: ApplicationsProps) {
         }
     }
 
-    
     async function handleDragEnd(event: DragEndEvent) {
         const { active, over } = event
 
@@ -134,7 +141,8 @@ function Applications({ cycle }: ApplicationsProps) {
         try {
             const updated = await updateApplicationStatus(
                 applicationId,
-                newStatus
+                newStatus,
+                getToken
             )
 
             setApplications(prev =>
@@ -147,7 +155,6 @@ function Applications({ cycle }: ApplicationsProps) {
             alert("Failed to update application status")
         }
     }
-
 
     function toggleStatus(status: ApplicationStatus) {
         setSelectedStatuses(prev =>
@@ -232,7 +239,10 @@ function Applications({ cycle }: ApplicationsProps) {
                         )}
                     </div>
 
-                    <button className="new-application-button" onClick={openCreateModal}>
+                    <button
+                        className="new-application-button"
+                        onClick={openCreateModal}
+                    >
                         <Plus size={16} />
                         New application
                     </button>

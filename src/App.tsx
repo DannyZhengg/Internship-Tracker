@@ -15,21 +15,23 @@ import {
 } from './api/cycles'
 import Settings from './pages/Settings'
 import type { Theme } from './types/theme'
-
+import { useAuth } from '@clerk/react'
 
 function App() {
   const [cycles, setCycles] = useState<RecruitingCycle[]>([])
   const [activeCycleId, setActiveCycleId] = useState("")
   const navigate = useNavigate()
-  const [theme, setTheme] = useState<Theme>(() => {
-      const saved = localStorage.getItem("theme")
+  const { getToken } = useAuth()
 
-      if (saved === "light" || saved === "dark" || saved === "system") {
+  const [theme, setTheme] = useState<Theme>(() => {
+    const saved = localStorage.getItem("theme")
+
+    if (saved === "light" || saved === "dark" || saved === "system") {
           return saved
       }
 
       return "light"
-  })
+      })
 
   useEffect(() => {
       const media = window.matchMedia("(prefers-color-scheme: dark)")
@@ -58,7 +60,7 @@ function App() {
   }
 
   useEffect(() => {
-      getCycles()
+      getCycles(getToken)
           .then(data => {
               setCycles(data)
 
@@ -83,7 +85,7 @@ function App() {
 
   async function handleCreateCycle(name: string) {
     try {
-        const cycle = await createCycle(name)
+        const cycle = await createCycle(name, getToken)
 
         setCycles(prev => [cycle, ...prev])
         setActiveCycleId(cycle.id)
@@ -95,7 +97,7 @@ function App() {
 
   async function handleRenameCycle(id: string, name: string) {
     try {
-        const updated = await renameCycle(id, name)
+        const updated = await renameCycle(id, name, getToken)
 
         setCycles(prev =>
             prev.map(cycle =>
@@ -109,7 +111,7 @@ function App() {
 
   async function handleDeleteCycle(id: string) {
       try {
-          await deleteCycle(id)
+          await deleteCycle(id, getToken)
 
           const remaining = cycles.filter(cycle => cycle.id !== id)
 

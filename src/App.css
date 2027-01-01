@@ -46,7 +46,7 @@
 .nav-item {
   text-decoration: none;
   border-radius: 6px;
-  color: var(--color-text-muted);
+  color: inherit;
   font-size: 14px;
   padding: 8px 12px;
   display: flex;
@@ -1360,3 +1360,46 @@ button, input, textarea, select { color: inherit; }
 :root[data-theme="dark"] .status-tag.interviewing { background: #392e48; color: #d0bce8; }
 :root[data-theme="dark"] .status-tag.offer { background: #293c2c; color: #b5d2ad; }
 :root[data-theme="dark"] .status-tag.rejected { background: #452e2e; color: #e9b0ad; }
+
+.auth-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-background);
+}
+
+.sidebar-profile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 4px 0;
+    margin-top: 12px;
+    border-top: 1px solid var(--color-border);
+    flex-shrink: 0;
+}
+
+.profile-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.profile-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-text);
+}
+
+.profile-email {
+    font-size: 11px;
+    color: var(--color-text-muted);
+}
+
+.profile-name,
+.profile-email {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}

@@ -1,6 +1,7 @@
 import type { Application } from '../types/application'
+import { authenticatedFetch } from './client'
 
-const API_URL = "http://localhost:8000"
+type GetToken = () => Promise<string | null>
 
 type ApiApplication = {
     id: string;
@@ -28,9 +29,13 @@ function toApplication(data: ApiApplication): Application {
     }
 }
 
-export async function getApplications(cycleId: string): Promise<Application[]> {
-    const response = await fetch(
-        `${API_URL}/applications?cycle_id=${encodeURIComponent(cycleId)}`
+export async function getApplications(
+    cycleId: string,
+    getToken: GetToken
+): Promise<Application[]> {
+    const response = await authenticatedFetch(
+        `/applications?cycle_id=${encodeURIComponent(cycleId)}`,
+        getToken
     )
 
     if (!response.ok) {
@@ -42,22 +47,29 @@ export async function getApplications(cycleId: string): Promise<Application[]> {
     return data.map(toApplication)
 }
 
-export async function createApplication(application: Application): Promise<Application> {
-    const response = await fetch(`${API_URL}/applications`, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-            cycle_id: application.cycleId,
-            company: application.company,
-            role: application.role,
-            location: application.location,
-            link: application.link,
-            date_applied: application.dateApplied,
-            notes: application.notes
-        })
-    })
+export async function createApplication(
+    application: Application,
+    getToken: GetToken
+): Promise<Application> {
+    const response = await authenticatedFetch(
+        "/applications",
+        getToken,
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                cycle_id: application.cycleId,
+                company: application.company,
+                role: application.role,
+                location: application.location,
+                link: application.link,
+                date_applied: application.dateApplied,
+                notes: application.notes
+            })
+        }
+    )
 
     if (!response.ok) {
         throw new Error("Failed to create application")
@@ -66,9 +78,13 @@ export async function createApplication(application: Application): Promise<Appli
     return toApplication(await response.json())
 }
 
-export async function updateApplication(application: Application): Promise<Application> {
-    const response = await fetch(
-        `${API_URL}/applications/${application.id}`,
+export async function updateApplication(
+    application: Application,
+    getToken: GetToken
+): Promise<Application> {
+    const response = await authenticatedFetch(
+        `/applications/${application.id}`,
+        getToken,
         {
             method: "PATCH",
             headers: {
@@ -93,9 +109,13 @@ export async function updateApplication(application: Application): Promise<Appli
     return toApplication(await response.json())
 }
 
-export async function deleteApplication(id: string): Promise<void> {
-    const response = await fetch(
-        `${API_URL}/applications/${id}`,
+export async function deleteApplication(
+    id: string,
+    getToken: GetToken
+): Promise<void> {
+    const response = await authenticatedFetch(
+        `/applications/${id}`,
+        getToken,
         {
             method: "DELETE"
         }
@@ -106,10 +126,14 @@ export async function deleteApplication(id: string): Promise<void> {
     }
 }
 
-export async function updateApplicationStatus(id: string, status: Application["status"]
+export async function updateApplicationStatus(
+    id: string,
+    status: Application["status"],
+    getToken: GetToken
 ): Promise<Application> {
-    const response = await fetch(
-        `${API_URL}/applications/${id}`,
+    const response = await authenticatedFetch(
+        `/applications/${id}`,
+        getToken,
         {
             method: "PATCH",
             headers: {
