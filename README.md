@@ -57,6 +57,8 @@ Make your workspace your own with customizable artwork and light and dark modes.
 ## What's Next
 
 - [ ] Automated internship discovery
+- [ ] Autofill Application
+- [ ] Resume Review
 - [ ] Application deadlines and reminders
 - [ ] Email integration
 - [ ] Mobile support
