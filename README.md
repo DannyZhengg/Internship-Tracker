@@ -4,8 +4,7 @@
 
 **[Start using Pursuit →](https://pursuit-app.vercel.app)**
 
-As a college student, I know how difficult it can be to find an internship, let alone keep track of all the companies you've applied to. Between OAs/Interviews, and countless <img width="3600" height="1988" alt="analytics" src="https://github.com/user-attachments/assets/d2bf6bbc-d28a-4795-93c4-ece08fae5877" />
-rejections, it can get overwhelming pretty quickly.
+As a college student, I know how difficult it can be to find an internship, let alone keep track of all the companies you've applied to. Between OAs/Interviews, and countless rejections, it can get overwhelming pretty quickly.
 
 I built Pursuit to make the recruiting process a little easier. I've always enjoyed seeing the Sankey diagrams people share on Reddit at the end of their recruiting seasons, so I wanted to build something that could generate them automatically as you track your applications.
 
